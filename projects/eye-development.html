@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eye Development &amp; 3D Anatomy — Djaber Kouicem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  /* Styles for the two embedded interactive models (only used on this page) */
+  .model-frame {
+    width: 100%;
+    height: 1100px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #f3f4f6;
+    display: block;
+  }
+  .model-open {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    margin: 8px 0 0;
+  }
+  .model-open a {
+    color: var(--teal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .model-frame.dev  { height: 1650px; }
+  .model-frame.anat { height: 1080px; }
+  @media (max-width: 700px) {
+    .model-frame.dev  { height: 1780px; }
+    .model-frame.anat { height: 1110px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-wrap">
+    <a href="../index.html" class="brand">
+      <img src="../img/dna-mark.svg" alt="" class="brand-icon">
+      <span class="brand-text">
+        <span class="brand-name">DJABER KOUICEM</span>
+        <span class="brand-sub">GENETICS RESEARCHER</span>
+      </span>
+    </a>
+    <nav class="main-nav">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About</a>
+      <a href="../research.html">Research</a>
+      <a href="../resources.html">Resources</a>
+      <a href="../projects.html" class="active">Projects</a>
+      <a href="../blog.html">Blog</a>
+      <a href="mailto:kouicemdjaber0@gmail.com">Contact</a>
+    </nav>
+    <a href="../cv.pdf" class="btn-download" download>⬇ Download CV</a>
+  </div>
+</header>
+
+<header class="page-hero">
+  <h1>Eye Development &amp; 3D Anatomy</h1>
+</header>
+
+<section class="block reveal">
+  <p class="back-link" style="display:block;margin-bottom:8px;"><a href="../projects.html">← Back to Projects</a></p>
+
+  <dl class="project-meta">
+    <div>
+      <dt>Project Type</dt>
+      <dd>Educational Visualization / Developmental Biology</dd>
+    </div>
+    <div>
+      <dt>Focus</dt>
+      <dd>Embryonic Eye Development · Ocular Anatomy · Tissue Origins</dd>
+    </div>
+    <div>
+      <dt>Tools</dt>
+      <dd>HTML · JavaScript · SVG · WebGL</dd>
+    </div>
+  </dl>
+
+  <div class="research-question">
+    <strong>Goal</strong>
+    To help explain how the human eye forms from the three embryonic tissue
+    sources, and how the mature eye is organized, as visual support for a
+    presentation on ocular differentiation and congenital anomalies of vision.
+  </div>
+
+  <div class="prose">
+    <h2 style="font-family:var(--font-display);font-size:1.3rem;margin:32px 0 12px;">1. Embryonic Development of the Eye</h2>
+    <p>
+      An interactive timeline in nine stages, from fertilization to birth.
+      Use the slider, the stage buttons or the ← → keys. Each stage shows a
+      simplified drawing, what happens, which germ layer each tissue comes
+      from (neuroectoderm, surface ectoderm, neural crest), and a short
+      reminder. The stage on the optic fissure also shows why a failure to
+      close it leads to a <strong>coloboma</strong>.
+    </p>
+  </div>
+
+  <iframe class="model-frame dev" src="eye/eye_development.html" title="Interactive timeline of embryonic eye development" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+  <p class="model-open"><a href="eye/eye_development.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+
+  <div class="prose">
+    <h2 style="font-family:var(--font-display);font-size:1.3rem;margin:32px 0 12px;">2. Interactive 3D Eye Anatomy</h2>
+    <p>
+      A 3D model of the mature eye that can be rotated, zoomed and cut open.
+      Parts can be selected or labelled to see how the structures that
+      appear in the development timeline are arranged in the finished eye.
+    </p>
+  </div>
+
+  <iframe class="model-frame anat" src="eye/eye_3d.html" title="Interactive 3D model of the human eye" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+  <p class="model-open"><a href="eye/eye_3d.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+
+  <div class="prose">
+    <h2 style="font-family:var(--font-display);font-size:1.3rem;margin:32px 0 12px;">Limitations</h2>
+  </div>
+
+  <ul class="limitations-list">
+    <li>Both models are simplified schematic drawings made for teaching; they are not measured or anatomically exact.</li>
+    <li>Developmental timings are approximate, and the sources differ slightly (for example, the optic cup is placed at about 4 weeks in one source and about 5 weeks in another).</li>
+    <li>They are not intended for diagnosis or any clinical use.</li>
+  </ul>
+
+  <div class="prose">
+    <h2 style="font-family:var(--font-display);font-size:1.3rem;margin:32px 0 12px;">Sources (development timeline)</h2>
+  </div>
+
+  <ul class="sources-list">
+    <li>Mahabadi N (ed). Embryology, Optic Cup. StatPearls.</li>
+    <li>Muzio MR (ed). Embryology, Week 2–3. StatPearls.</li>
+    <li>Ackerman KM (ed). Embryology, Gastrulation. StatPearls.</li>
+    <li>Warning A et al. Embryology of the Eye and Ocular Adnexa. EyeWiki, American Academy of Ophthalmology.</li>
+  </ul>
+
+  <div class="tool-tags">
+    <span>HTML</span>
+    <span>JavaScript</span>
+    <span>SVG</span>
+    <span>WebGL</span>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Djaber Kouicem</span>
+  <a href="mailto:kouicemdjaber0@gmail.com">kouicemdjaber0@gmail.com</a>
+</footer>
+
+<script src="../js/script.js"></script>
+</body>
+</html>

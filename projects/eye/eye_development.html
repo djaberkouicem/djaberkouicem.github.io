@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embryonic Eye Development</title>
+<style>
+  :root { --bg:#f3f4f6; --card:#fff; --text:#1f2933; --muted:#6b7280; --accent:#c8403f; --border:#d9dce1; --soft:#f3f4f6;
+          --neural:#dd7873; --surf:#7f95ad; --crest:#e3c58f; --meso:#c3c8cf; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:18px 20px 4px; text-align:center; }
+  header h1 { margin:0; font-size:1.5rem; }
+  header p { margin:4px 0 0; color:var(--muted); font-size:.95rem; }
+  .wrap { max-width:1280px; margin:0 auto; padding:12px 16px 28px; display:grid; gap:16px; grid-template-columns:1.75fr 1fr; align-items:start; }
+  @media (max-width:960px){ .wrap{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; }
+  #stage { position:relative; width:100%; aspect-ratio:2/1; border-radius:12px; overflow:hidden;
+           background:radial-gradient(ellipse at 50% 45%, #fff 0%, #eef0f3 60%, #dde0e6 100%); }
+  #scene { position:absolute; inset:0; width:100%; height:100%; font-family:"Segoe UI",system-ui,sans-serif; }
+  .grp { transition:opacity .45s; }
+  .controls { display:flex; align-items:center; gap:10px; margin:12px 0 4px; }
+  .btn { border:1px solid var(--border); background:#fff; color:var(--text); padding:6px 14px; border-radius:8px; cursor:pointer; font-size:.88rem; }
+  .btn:hover { border-color:var(--accent); }
+  .btn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn:disabled { opacity:.4; cursor:default; }
+  input[type=range] { flex:1; accent-color:var(--accent); height:26px; }
+  .steps { display:grid; grid-template-columns:repeat(9,1fr); gap:6px; margin-top:6px; }
+  .step { border:1px solid var(--border); background:var(--soft); border-radius:10px; padding:6px 4px 5px; cursor:pointer; text-align:center; font-size:.72rem; line-height:1.25; color:var(--muted); }
+  .step b { display:block; color:var(--text); font-size:.76rem; font-weight:600; }
+  .step:hover { border-color:var(--accent); }
+  .step.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .step.on b { color:#fff; }
+  .step.past { background:#fbeceb; border-color:#efc9c7; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:12px; font-size:.82rem; color:var(--muted); align-items:center; }
+  .sw { display:inline-block; width:13px; height:13px; border-radius:4px; margin-right:6px; vertical-align:-2px; }
+  #panel .num { display:inline-block; background:var(--accent); color:#fff; border-radius:999px; font-size:.78rem; padding:2px 10px; font-weight:600; }
+  #panel .time { color:var(--muted); font-size:.85rem; margin-left:8px; }
+  #panel h2 { margin:8px 0 6px; font-size:1.3rem; color:var(--accent); }
+  #panel h3 { margin:14px 0 5px; font-size:.76rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  #panel ul { margin:0; padding-left:18px; line-height:1.5; font-size:.93rem; } #panel li { margin-bottom:4px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { background:#fbeceb; border:1px solid #efc9c7; color:#9a2f2e; border-radius:999px; padding:2px 10px; font-size:.82rem; font-weight:600; font-family:Consolas,monospace; }
+  .tag { display:flex; gap:8px; align-items:flex-start; font-size:.88rem; line-height:1.4; margin-bottom:4px; }
+  .tag i { flex:none; width:12px; height:12px; border-radius:3px; margin-top:4px; }
+  .clin { background:rgba(200,64,63,.08); border-radius:8px; padding:8px 10px; line-height:1.45; font-size:.9rem; }
+  .recall { background:var(--soft); border-radius:8px; padding:8px 10px; line-height:1.45; font-size:.9rem; font-style:italic; }
+  #inset { display:none; margin-top:10px; border:1px solid var(--border); border-radius:10px; background:#fafafb; }
+  #inset svg { width:100%; max-width:240px; display:block; margin:0 auto; }
+  a.link { display:inline-block; margin-top:10px; color:#fff; background:var(--accent); text-decoration:none; padding:7px 14px; border-radius:8px; font-size:.88rem; }
+  sup.ref { color:#c8403f; font-weight:600; font-size:.72em; }
+  .hint { margin:8px 2px 0; font-size:.8rem; color:var(--muted); }
+  /* small-screen fixes (added when embedding in the portfolio) */
+  .wrap > * { min-width:0; }
+  @media (max-width:600px){
+    .controls { flex-wrap:wrap; }
+    .controls input[type=range] { flex:1 1 100%; order:5; }
+    .steps { grid-template-columns:repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Embryonic Development of the Human Eye</h1>
+  <p>Drag the slider (or use ← → keys) to follow the eye from fertilization to birth.</p>
+</header>
+<div class="wrap">
+  <div class="card">
+    <div id="stage"><svg id="scene" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="controls">
+      <button class="btn" id="bPrev" type="button">◀ Prev</button>
+      <input type="range" id="rng" min="0" max="8" step="1" value="0" aria-label="Developmental stage">
+      <button class="btn" id="bNext" type="button">Next ▶</button>
+      <button class="btn" id="bPlay" type="button">▶ Play</button>
+      <button class="btn" id="bFull" type="button">Full screen</button>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="legend" id="legend">
+      <span><i class="sw" style="background:#dd7873"></i>Neuroectoderm (retina, RPE, optic nerve, iris, ciliary body)</span>
+      <span><i class="sw" style="background:#7f95ad"></i>Surface ectoderm (lens, corneal epithelium)</span>
+      <span><i class="sw" style="background:#e3c58f"></i>Neural crest (corneal endothelium, trabecular meshwork, scleral fibroblasts)</span>
+    </div>
+    <p class="hint">Stages are simplified drawings of a horizontal section through the forebrain and one eye; timings are approximate (human embryo); numbers in brackets are sources.</p>
+  </div>
+  <div class="card" id="panel" aria-live="polite"></div>
+  <div class="card" style="grid-column:1/-1;font-size:.82rem;line-height:1.55;color:var(--muted)"><strong style="color:var(--text)">Sources</strong> (numbers in brackets, same as in the presentation).
+    [2] Mahabadi N (ed). Embryology, Optic Cup. StatPearls. [6] Muzio MR (ed). Embryology, Week 2–3. StatPearls. [7] Ackerman KM (ed). Embryology, Gastrulation. StatPearls.
+    [8] Warning A et al. Embryology of the Eye and Ocular Adnexa. EyeWiki, American Academy of Ophthalmology. [9] and [10] StatPearls, eye embryology chapters.
+    Timings are approximate and sources differ slightly; the drawings are simplified.</div>
+</div>
+<script>
+(() => {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const C = { neural:'#dd7873', neuralDk:'#c45f5a', rpe:'#7d4a46', surf:'#7f95ad', crest:'#e3c58f', crestDk:'#b3945d', meso:'#c3c8cf',
+            endo:'#cbbfae', lumen:'#f8f1f0', lens:'#ecdca6', vit:'#e6edf4', nerve:'#d9d4cb', sclera:'#e1ddd3', choroid:'#b98b84', ink:'#1f2933', muted:'#6b7280' };
+const $ = (s) => document.querySelector(s);
+const svg = $('#scene');
+const mk = (tag, attrs = {}, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const mix = (a, b, t) => { t = clamp(t); const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const qb = (p0, c, p1, t) => [(1-t)*(1-t)*p0[0] + 2*(1-t)*t*c[0] + t*t*p1[0], (1-t)*(1-t)*p0[1] + 2*(1-t)*t*c[1] + t*t*p1[1]];
+const txt = (parent, x, y, s, o = {}) => { const t = mk('text', Object.assign({ x, y, 'font-size': 13, fill: C.muted, 'text-anchor': 'middle' }, o), parent); t.textContent = s; return t; };
+
+/* ------------------------------------------------------------------ */
+/* Stage content                                                       */
+/* ------------------------------------------------------------------ */
+const STAGES = [
+  { short:'Fertilization', time:'Weeks 1 – 2', scene:'early', title:'Fertilization to the bilaminar disc',
+    happens:['After fertilization the male and female pronuclei fuse into one diploid nucleus. [6]',
+             'The embryo divides every 12–24 hours into blastomeres; at the 16-cell stage it is a morula. [6]',
+             'The second week is mainly implantation of the blastocyst. The inner cell mass forms a bilaminar disc of hypoblast and epiblast, and the epiblast later gives the germ layers. [6]'],
+    tissues:[['#c3c8cf','Epiblast: gives the germ layers [6]']],
+    notes:'There is no eye yet at this stage.',
+    recall:'Zygote → morula → blastocyst → bilaminar disc.' },
+  { short:'Eye field', time:'Week 3', scene:'plate', title:'Gastrulation and the eye field',
+    happens:['Gastrulation occurs in week 3. It starts with the primitive streak, a groove at the caudal end of the epiblast. [7]',
+             'The epiblast gives endoderm, mesoderm and ectoderm. The notochord and the dorsal ectoderm interact to produce neuroectoderm. [7]',
+             'PAX6 is expressed in the anterior neural plate, which marks the eye field. SHH later splits it into two. [10][8]'],
+    tissues:[['#dd7873','Neuroectoderm (neural plate) [7]'],['#7f95ad','Surface ectoderm [9]']],
+    notes:'', recall:'One eye field → two eyes.' },
+  { short:'Optic grooves', time:'About Day 22 (week 3)', scene:'section', title:'Optic sulci (grooves)',
+    P:{e:.14,c:0,l:0,a:0,rt:0,nv:0,m:0}, f:null,
+    happens:['Eye development begins at about week 3 with the optic sulci. [2]',
+             'They are bilateral invaginations of the anterior neural tube, at the level of the diencephalon. [2]',
+             'The optic grooves are seen around day 22. [8] (The drawing is simplified.)'],
+    tissues:[['#dd7873','Neuroectoderm: wall of the forebrain [2]'],['#7f95ad','Surface ectoderm [9]'],['#e3c58f','Mesenchyme around the vesicle [10]']],
+    notes:'', recall:'Groove → vesicle → cup.' },
+  { short:'Optic vesicle', time:'By Day 25 (week 4)', scene:'section', title:'Optic vesicles',
+    P:{e:1,c:0,l:0,a:0,rt:0,nv:0,m:0}, f:null,
+    happens:['As the sulci deepen they become optic pits and then optic vesicles; the optic grooves become vesicles by day 25. [2][8]',
+             'The vesicles are hollow diverticula that protrude through the mesenchyme toward the surface ectoderm. [10]',
+             'Their attachment to the forebrain becomes the optic stalk. [2]'],
+    tissues:[['#dd7873','Neuroectoderm: the vesicle [2]'],['#7f95ad','Surface ectoderm: will form the lens [2]']],
+    notes:'', recall:'The vesicle is an outgrowth of the neural tube.' },
+  { short:'Lens placode', time:'As the cup forms (weeks 4 – 5)', scene:'section', title:'Lens placode and lens pit',
+    P:{e:1,c:.3,l:.7,a:0,rt:0,nv:0,m:0}, f:null,
+    happens:['The optic vesicles contact the surface ectoderm, which leads to the formation of the lens placode. [8]',
+             'As the cup invaginates, the placode forms by thickening of the ectoderm. [9]',
+             'The placode invaginates toward the vesicle and forms the lens pit. [10]'],
+    tissues:[['#7f95ad','Surface ectoderm → lens placode [2]'],['#dd7873','Neuroectoderm → optic vesicle, folding in [2]']],
+    notes:'', recall:'Placode = a thickened patch of ectoderm.' },
+  { short:'Optic cup', time:'About week 5', scene:'section', title:'Optic cup and lens vesicle',
+    P:{e:1,c:1,l:1,a:0,rt:0,nv:0,m:0}, f:1,
+    happens:['At about 5 weeks the optic vesicle invaginates into a cup with two cell layers. The outer layer becomes the retinal pigment epithelium, the inner layer becomes the neural retina. [2]',
+             'The anterior part of the cup (about one fifth) forms the iris and ciliary body; the posterior part (about four fifths) forms the retina. [8]',
+             'The lens vesicle forms when the lens pit separates from the ectoderm. [9]'],
+    tissues:[['#dd7873','Neuroectoderm → RPE (outer) and neural retina (inner) [2]'],['#7f95ad','Surface ectoderm → lens vesicle [9]']],
+    notes:'One source gives 4 weeks for the cup [10]; another gives about 5 weeks [2].', recall:'Two layers from one: outer = RPE, inner = retina.' },
+  { short:'Fissure & nerve', time:'Weeks 6 – 8', scene:'section', title:'Optic fissure and optic nerve',
+    P:{e:1,c:1,l:1.5,a:0,rt:0,nv:1,m:.4}, f:.3,
+    happens:['The cup invaginates asymmetrically and leaves a groove on its inferior border, the optic fissure. Early vessels and mesenchyme enter through it. [2]',
+             'The fissure closes by the end of week 6. Failure of the fissure to fuse causes a coloboma. [2][9]',
+             'Axons grow into the optic stalk in week 7, and the optic nerve is completed by week 8. [2] Primary lens fibres fill the lens lumen by week 7. [8]'],
+    tissues:[['#dd7873','Neuroectoderm: retina, optic nerve [2]'],['#7f95ad','Surface ectoderm: lens [2]']],
+    notes:'', recall:'Closes by the end of week 6. Failure = coloboma.' },
+  { short:'Anterior segment', time:'Weeks 7 – 10', scene:'section', title:'Anterior segment and outer coats',
+    P:{e:1,c:1,l:1.5,a:1,rt:1,nv:1,m:.7}, f:0,
+    happens:['Neural crest cells give rise to the corneal endothelium, the trabecular meshwork and scleral fibroblasts. [2]',
+             'The surface ectoderm forms the lens, the eyelid and the corneal epithelium. The central corneal stroma comes from mesenchyme. [9][10]',
+             'The hyaloid artery regresses as the anterior chamber forms, and the lens is then nourished by the aqueous humor. [10]'],
+    tissues:[['#dd7873','Neuroectoderm: retina, RPE, iris, ciliary body [2]'],['#7f95ad','Surface ectoderm: lens, corneal epithelium [9]'],['#e3c58f','Neural crest: corneal endothelium, trabecular meshwork, scleral fibroblasts [2]']],
+    notes:'The choroid comes from mesoderm and neural crest [8].', recall:'Neural crest builds much of the front and the coats.' },
+  { short:'Mature eye', time:'Week 10 – birth', scene:'section', title:'Maturation until birth',
+    P:{e:1,c:1,l:1.5,a:1,rt:1,nv:1,m:1}, f:0, link:true,
+    happens:['Eyelid formation begins in week 5, two folds are visible by week 7 and the lids fuse in week 8. [8]',
+             'The lids stay closed until weeks 26–28 [8], separating between the fifth and seventh months. [10]',
+             'The retina reaches a layered structure resembling the mature eye by the eighth month. [8]'],
+    tissues:[['#dd7873','Neuroectoderm'],['#7f95ad','Surface ectoderm'],['#e3c58f','Neural crest']],
+    notes:'', recall:'Same structures as the 3D anatomy.' }
+];
+
+/* ------------------------------------------------------------------ */
+/* Scenes                                                              */
+/* ------------------------------------------------------------------ */
+const gE = mk('g', { class: 'grp' });
+const gP = mk('g', { class: 'grp' });
+const gS = mk('g', { class: 'grp' });
+const gL = mk('g', { class: 'grp' });   // labels layer
+const OFF = [150, 15];
+
+/* ---- scene 0: early embryo ---- */
+(() => {
+  const g = gE;
+  txt(g, 500, 56, 'No eye yet, but every eye tissue will come from the EPIBLAST', { 'font-size': 17, 'font-weight': 600, fill: C.neuralDk });
+  const P = [[110, 'Zygote', 'Day 0', 'Fertilization'], [340, 'Morula', 'Day 3 – 4', 'Cleavage'], [570, 'Blastocyst', 'Day 5 – 6', 'Implantation starts'], [800, 'Bilaminar disc', 'Day 8 – 14', 'Epiblast + hypoblast']];
+  P.forEach(([x, a, b, c]) => {
+    txt(g, x, 372, a, { 'font-size': 16, 'font-weight': 700, fill: C.ink });
+    txt(g, x, 394, b, { 'font-size': 13, fill: C.neuralDk, 'font-weight': 600 });
+    txt(g, x, 414, c, { 'font-size': 12.5 });
+  });
+  [225, 455, 685].forEach((x) => mk('path', { d: `M${x - 16},235 H${x + 16} M${x + 8},227 L${x + 16},235 L${x + 8},243`, stroke: '#9aa3ae', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g));
+  const cell = (p, x, y, r, f = '#f7e4e2', s = C.neural) => mk('circle', { cx: x, cy: y, r, fill: f, stroke: s, 'stroke-width': 1.6 }, p);
+  // zygote
+  let z = mk('g', { transform: 'translate(110,235)' }, g);
+  mk('circle', { r: 76, fill: 'none', stroke: '#c3c8cf', 'stroke-width': 5, 'stroke-dasharray': '2 5' }, z);
+  cell(z, 0, 0, 60); cell(z, -16, -4, 13, '#fff'); cell(z, 16, 8, 13, '#fff'); cell(z, 46, -46, 5, '#fff', '#9aa3ae');
+  // morula
+  let m = mk('g', { transform: 'translate(340,235)' }, g);
+  mk('circle', { r: 76, fill: 'none', stroke: '#c3c8cf', 'stroke-width': 5, 'stroke-dasharray': '2 5' }, m);
+  const pts = [[0, 0]]; for (let i = 0; i < 6; i++) pts.push([24 * Math.cos(i * Math.PI / 3), 24 * Math.sin(i * Math.PI / 3)]);
+  for (let i = 0; i < 12; i++) pts.push([47 * Math.cos(i * Math.PI / 6 + .26), 47 * Math.sin(i * Math.PI / 6 + .26)]);
+  pts.forEach(([x, y]) => cell(m, x, y, 12.5));
+  // blastocyst
+  let b = mk('g', { transform: 'translate(570,235)' }, g);
+  mk('circle', { r: 76, fill: 'none', stroke: '#c3c8cf', 'stroke-width': 5, 'stroke-dasharray': '2 5' }, b);
+  mk('circle', { r: 64, fill: '#f4f7fa', stroke: 'none' }, b);
+  for (let i = 0; i < 20; i++) { const a = i * 2 * Math.PI / 20; cell(b, 64 * Math.cos(a), 64 * Math.sin(a), 9.5, '#d9dde3', '#9aa3ae'); }
+  [[-30, -22], [-16, -34], [-40, -6], [-20, -8], [-32, -40 + 14], [-6, -24]].forEach(([x, y]) => cell(b, x, y, 10, '#e9a09b', C.neuralDk));
+  txt(b, 18, 20, 'blastocoel', { 'font-size': 11 });
+  txt(b, -2, -84, 'inner cell mass', { 'font-size': 11, fill: C.neuralDk });
+  // bilaminar disc
+  let d = mk('g', { transform: 'translate(800,215)' }, g);
+  mk('path', { d: 'M-72,6 A72 52 0 0 1 72,6 Z', fill: '#eef3f8', stroke: '#aeb7c2', 'stroke-width': 1.6 }, d);
+  for (let x = -48; x <= 48; x += 16) mk('rect', { x: x - 7, y: 6, width: 14, height: 24, rx: 3, fill: '#e3908b', stroke: C.neuralDk, 'stroke-width': 1.2 }, d);
+  for (let x = -52; x <= 52; x += 13) mk('rect', { x: x - 6, y: 32, width: 12, height: 10, rx: 2, fill: '#c3c8cf', stroke: '#9aa3ae', 'stroke-width': 1 }, d);
+  mk('path', { d: 'M-72,44 A72 52 0 0 0 72,44 Z', fill: '#f6efe3', stroke: '#d6c7a4', 'stroke-width': 1.6 }, d);
+  txt(d, 0, -14, 'amniotic cavity', { 'font-size': 11 });
+  txt(d, 0, 76, 'yolk sac', { 'font-size': 11 });
+  txt(d, 82, 22, 'epiblast', { 'font-size': 11.5, 'text-anchor': 'start', fill: C.neuralDk, 'font-weight': 700 });
+  txt(d, 82, 44, 'hypoblast', { 'font-size': 11.5, 'text-anchor': 'start' });
+})();
+
+/* ---- scene 1: neural plate + eye field ---- */
+(() => {
+  const g = gP;
+  txt(g, 250, 40, 'Dorsal view of the embryo (≈ Day 18)', { 'font-size': 15, 'font-weight': 700, fill: C.ink });
+  txt(g, 740, 40, 'Cross-section through the neural plate', { 'font-size': 15, 'font-weight': 700, fill: C.ink });
+  mk('path', { d: 'M250,70 C350,70 370,170 340,260 C320,330 300,420 250,445 C200,420 180,330 160,260 C130,170 150,70 250,70 Z', fill: '#f0f1f3', stroke: '#aeb7c2', 'stroke-width': 2 }, g);
+  mk('path', { d: 'M250,98 C312,98 332,160 316,222 C306,262 288,292 278,372 L222,372 C212,292 194,262 184,222 C168,160 188,98 250,98 Z', fill: '#f5cfcc', stroke: C.neural, 'stroke-width': 2 }, g);
+  [[212, 'a'], [288, 'b']].forEach(([x]) => mk('ellipse', { cx: x, cy: 152, rx: 34, ry: 25, fill: '#d9625d', opacity: .92 }, g));
+  mk('line', { x1: 250, y1: 124, x2: 250, y2: 180, stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': '4 4' }, g);
+  txt(g, 250, 207, 'SHH', { 'font-size': 12, 'font-weight': 700, fill: C.ink });
+  txt(g, 250, 82, 'anterior', { 'font-size': 11.5 });
+  txt(g, 250, 462, 'posterior', { 'font-size': 11.5 });
+  mk('line', { x1: 250, y1: 380, x2: 250, y2: 424, stroke: '#7f8794', 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+  mk('circle', { cx: 250, cy: 376, r: 7, fill: '#7f8794' }, g);
+  txt(g, 345, 400, 'primitive streak', { 'font-size': 11.5, 'text-anchor': 'start' });
+  mk('path', { d: 'M342,396 L262,400', stroke: '#9aa3ae', 'stroke-width': 1 }, g);
+  txt(g, 62, 152, 'EYE FIELD', { 'font-size': 12.5, 'font-weight': 700, fill: C.neuralDk, 'text-anchor': 'start' });
+  txt(g, 62, 168, 'split in two', { 'font-size': 11.5, 'text-anchor': 'start' });
+  mk('path', { d: 'M138,152 L176,152', stroke: C.neuralDk, 'stroke-width': 1.4 }, g);
+  txt(g, 330, 262, 'neural plate', { 'font-size': 12, 'text-anchor': 'start', fill: C.neuralDk, 'font-weight': 700 });
+  // cross-section
+  const x0 = 570, x1 = 910;
+  mk('rect', { x: x0, y: 196, width: 90, height: 14, rx: 4, fill: C.surf }, g);
+  mk('rect', { x: x1 - 90, y: 196, width: 90, height: 14, rx: 4, fill: C.surf }, g);
+  mk('rect', { x: 660, y: 184, width: 160, height: 34, rx: 10, fill: C.neural }, g);
+  mk('rect', { x: x0, y: 226, width: x1 - x0, height: 30, rx: 6, fill: C.meso }, g);
+  mk('circle', { cx: 740, cy: 241, r: 11, fill: '#8a93a0' }, g);
+  mk('rect', { x: x0, y: 264, width: x1 - x0, height: 14, rx: 4, fill: C.endo }, g);
+  txt(g, 740, 172, 'Neural plate (neural ectoderm)', { 'font-size': 12.5, fill: C.neuralDk, 'font-weight': 700 });
+  txt(g, 608, 188, 'surface ectoderm', { 'font-size': 11, fill: C.surf, 'font-weight': 700 });
+  txt(g, 872, 188, 'surface ectoderm', { 'font-size': 11, fill: C.surf, 'font-weight': 700 });
+  txt(g, 614, 306, 'mesoderm', { 'font-size': 12 });
+  mk('path', { d: 'M640,296 L650,252', stroke: '#9aa3ae', 'stroke-width': 1 }, g);
+  txt(g, 740, 310, 'notochord / prechordal plate', { 'font-size': 12 });
+  mk('path', { d: 'M740,296 L740,254', stroke: '#9aa3ae', 'stroke-width': 1 }, g);
+  txt(g, 866, 306, 'endoderm', { 'font-size': 12 });
+  mk('path', { d: 'M866,292 L860,280', stroke: '#9aa3ae', 'stroke-width': 1 }, g);
+  mk('path', { d: 'M740,224 L740,222', stroke: C.ink }, g);
+  mk('path', { d: 'M716,226 L716,218 M764,226 L764,218', stroke: C.neuralDk, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, g);
+  txt(g, 740, 346, 'The notochord induces the neural plate; the prechordal', { 'font-size': 12 });
+  txt(g, 740, 364, 'plate releases SHH, which divides the eye field.', { 'font-size': 12 });
+})();
+
+/* ---- scene 2: section (parametric) ---- */
+const S = (() => {
+  const g = mk('g', { transform: `translate(${OFF[0]},${OFF[1]})` }, gS);
+  const defs = mk('defs', {}, g);
+  const pat = mk('pattern', { id: 'dots', width: 14, height: 14, patternUnits: 'userSpaceOnUse' }, defs);
+  mk('circle', { cx: 3, cy: 4, r: 1.6, fill: '#d8c294' }, pat); mk('circle', { cx: 10, cy: 10, r: 1.6, fill: '#d8c294' }, pat);
+  const el = {};
+  el.mesBase = mk('rect', { fill: '#f9f4e8' }, g);
+  el.mes = mk('rect', { fill: 'url(#dots)' }, g);
+  el.brain = mk('path', { fill: C.lumen }, g);
+  el.sclera = ['top', 'bot'].map(() => mk('path', { fill: 'none', 'stroke-linecap': 'round', stroke: C.sclera }, g));
+  el.choroid = ['top', 'bot'].map(() => mk('path', { fill: 'none', 'stroke-linecap': 'round', stroke: C.choroid }, g));
+  el.lumen = mk('path', { fill: C.lumen }, g);
+  el.vit = mk('path', { fill: C.vit }, g);
+  el.wallT = mk('path', { fill: 'none', stroke: C.neural, 'stroke-width': 18, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
+  el.wallB = mk('path', { fill: 'none', stroke: C.neural, 'stroke-width': 18, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
+  el.outT = mk('path', { fill: 'none', 'stroke-width': 16, 'stroke-linecap': 'round' }, g);
+  el.outB = mk('path', { fill: 'none', 'stroke-width': 16, 'stroke-linecap': 'round' }, g);
+  el.inn = mk('path', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', stroke: C.neural }, g);
+  el.nerve = mk('path', { fill: 'none', 'stroke-linecap': 'round', stroke: C.nerve }, g);
+  el.ecto = mk('path', { fill: 'none', stroke: C.surf, 'stroke-width': 12, 'stroke-linecap': 'round' }, g);
+  el.stroma = mk('rect', { fill: C.crest }, g);
+  el.endo = mk('line', { stroke: C.crestDk, 'stroke-width': 3 }, g);
+  el.stalk = mk('line', { stroke: C.surf, 'stroke-linecap': 'round' }, g);
+  el.lens = mk('ellipse', { 'stroke-width': 11 }, g);
+  el.irisT = mk('line', { stroke: C.neural, 'stroke-width': 12, 'stroke-linecap': 'round' }, g);
+  el.irisB = mk('line', { stroke: C.neural, 'stroke-width': 12, 'stroke-linecap': 'round' }, g);
+  el.cbT = mk('circle', { fill: C.neuralDk }, g);
+  el.cbB = mk('circle', { fill: C.neuralDk }, g);
+  el.mid = mk('line', { x1: 60, y1: 70, x2: 60, y2: 430, stroke: '#aeb7c2', 'stroke-dasharray': '5 5', 'stroke-width': 1.5 }, g);
+  el.midT = txt(g, 60, 456, 'midline of the brain', { 'font-size': 11 });
+  return el;
+})();
+
+let G = {};   // current geometry (for labels)
+function drawSection(P) {
+  const yc = 240, E0 = 600, E = E0 + 28 * P.a;
+  const hw = 25 + 70 * P.e, tip = 312 + 272 * P.e, bx = tip - hw;
+  const hb = Math.min(48 - 14 * P.c, hw * 0.85);
+  const th = P.c * 55 * Math.PI / 180;
+  const tx = bx - Math.sqrt(hw * hw - hb * hb);
+  const A = [300, yc - hb], A2 = [300, yc + hb], T = [tx, yc - hb], T2 = [tx, yc + hb];
+  const R1 = [bx + hw * Math.cos(th), yc - hw * Math.sin(th)], R2 = [R1[0], yc + hw * Math.sin(th)];
+  const apX = tip - P.c * (tip - (bx - hw + 22)), rx = Math.max(R1[0] - apX, 0.01), ry = Math.max(hw * Math.sin(th), 0.01);
+  const dTop = `M${A} L${T} A${hw} ${hw} 0 0 1 ${R1}`, dBot = `M${A2} L${T2} A${hw} ${hw} 0 0 0 ${R2}`;
+  const dIn = `M${R1} A${rx} ${ry} 0 0 0 ${R2}`;
+  const pl = clamp(P.l / .5), inv = clamp((P.l - .5) / .5), fib = clamp((P.l - 1) / .5);
+  const mY = [40, 450];
+
+  S.mesBase.setAttribute('x', 300); S.mesBase.setAttribute('y', mY[0]); S.mesBase.setAttribute('width', E - 300); S.mesBase.setAttribute('height', mY[1] - mY[0]);
+  ['x', 'y', 'width', 'height'].forEach((k) => S.mes.setAttribute(k, S.mesBase.getAttribute(k)));
+  S.brain.setAttribute('d', `M60,70 H300 V${A[1]} L300,${A2[1]} V430 H60 Z`);
+  S.lumen.setAttribute('d', `M${A} L${T} A${hw} ${hw} 0 0 1 ${R1} A${rx} ${ry} 0 0 0 ${R2} A${hw} ${hw} 0 0 1 ${T2} L${A2} Z`);
+  S.vit.setAttribute('d', `M${R1} A${rx} ${ry} 0 0 0 ${R2} Z`);
+  S.vit.setAttribute('opacity', clamp((P.c - .6) / .4));
+  S.wallT.setAttribute('d', `M60,70 H300 V${A[1]}`);
+  S.wallB.setAttribute('d', `M300,${A2[1]} V430 H60`);
+  const outCol = mix(C.neural, C.neuralDk, P.c * .7), outFinal = mix(outCol, C.rpe, P.m * 1.6);
+  S.outT.setAttribute('d', dTop); S.outB.setAttribute('d', dBot);
+  S.outT.setAttribute('stroke', outFinal); S.outB.setAttribute('stroke', outFinal);
+  S.outT.setAttribute('stroke-width', 13); S.outB.setAttribute('stroke-width', 13);
+  S.inn.setAttribute('d', dIn); S.inn.setAttribute('stroke-width', 13 + 8 * P.m); S.inn.setAttribute('opacity', P.c > .02 ? 1 : 0);
+  [[S.sclera[0], dTop], [S.sclera[1], dBot]].forEach(([e, d]) => { e.setAttribute('d', d); e.setAttribute('stroke-width', 60 * P.rt); e.setAttribute('opacity', P.rt > 0 ? 1 : 0); });
+  [[S.choroid[0], dTop], [S.choroid[1], dBot]].forEach(([e, d]) => { e.setAttribute('d', d); e.setAttribute('stroke-width', 34 * P.rt); e.setAttribute('opacity', P.rt > 0 ? 1 : 0); });
+  S.nerve.setAttribute('d', `M${apX + 2},${yc} H${A[0] - 14}`); S.nerve.setAttribute('stroke-width', 12 * P.nv); S.nerve.setAttribute('opacity', P.nv > 0 ? 1 : 0);
+  S.ecto.setAttribute('d', `M${E},40 V450`);
+  S.stroma.setAttribute('x', E - 23); S.stroma.setAttribute('y', yc - 100); S.stroma.setAttribute('width', 17); S.stroma.setAttribute('height', 200); S.stroma.setAttribute('opacity', P.a);
+  S.endo.setAttribute('x1', E - 24); S.endo.setAttribute('x2', E - 24); S.endo.setAttribute('y1', yc - 100); S.endo.setAttribute('y2', yc + 100); S.endo.setAttribute('opacity', P.a);
+  const lcx = (E0 - 5) - 78 * inv, lrx = 11 + 23 * inv;
+  S.lens.setAttribute('cx', lcx); S.lens.setAttribute('cy', yc); S.lens.setAttribute('rx', lrx); S.lens.setAttribute('ry', 48 * (0.35 + .65 * pl));
+  let lf = mix(C.surf, '#ffffff', inv * 1.3); lf = mix(lf, C.lens, fib);
+  S.lens.setAttribute('fill', lf); S.lens.setAttribute('stroke', mix(C.surf, '#b9a35c', fib * .5)); S.lens.setAttribute('opacity', P.l > 0 ? 1 : 0);
+  S.stalk.setAttribute('x1', lcx + lrx - 4); S.stalk.setAttribute('x2', E - 2); S.stalk.setAttribute('y1', yc); S.stalk.setAttribute('y2', yc);
+  S.stalk.setAttribute('stroke-width', 22 * (1 - inv)); S.stalk.setAttribute('opacity', P.l > 0 && inv < 1 ? 1 : 0);
+  S.irisT.setAttribute('x1', R1[0]); S.irisT.setAttribute('y1', R1[1]); S.irisT.setAttribute('x2', R1[0] + 12 * P.a); S.irisT.setAttribute('y2', R1[1] + (yc - 46 - R1[1]) * P.a);
+  S.irisB.setAttribute('x1', R2[0]); S.irisB.setAttribute('y1', R2[1]); S.irisB.setAttribute('x2', R2[0] + 12 * P.a); S.irisB.setAttribute('y2', R2[1] + (yc + 46 - R2[1]) * P.a);
+  S.irisT.setAttribute('opacity', P.a); S.irisB.setAttribute('opacity', P.a);
+  S.cbT.setAttribute('cx', R1[0]); S.cbT.setAttribute('cy', R1[1]); S.cbT.setAttribute('r', 12 * P.a);
+  S.cbB.setAttribute('cx', R2[0]); S.cbB.setAttribute('cy', R2[1]); S.cbB.setAttribute('r', 12 * P.a);
+  const out = (deg, d = 0) => { const r = hw + d, a = deg * Math.PI / 180; return [bx + r * Math.cos(a), yc - r * Math.sin(a)]; };
+  const inn = (u) => [R1[0] - rx * Math.sin(u), yc - ry * Math.cos(u)];
+  G = { yc, E, E0, A, A2, R1, R2, lcx, lrx, tip, hw, bx, apX, out, inn, stalk: [(300 + tx) / 2, yc - hb], P };
+}
+
+/* ------------------------------------------------------------------ */
+/* Labels (pills with leader lines)                                    */
+/* ------------------------------------------------------------------ */
+const ab = (p) => [p[0] + OFF[0], p[1] + OFF[1]];
+const surfL = ['R', 'Surface ectoderm', (g) => [g.E, 110]];
+const LABELS = {
+  2: [['L', 'Forebrain (neural tube)', () => [180, 250]], ['R', 'Optic groove', (g) => g.out(8)], ['R', 'Surface ectoderm', (g) => [g.E, 110]], ['R', 'Mesenchyme', (g) => [g.E - 90, 390]]],
+  3: [['L', 'Forebrain (neural tube)', () => [180, 250]], ['L', 'Optic stalk', (g) => g.stalk], ['R', 'Optic vesicle', (g) => g.out(55)], ['R', 'Surface ectoderm', (g) => [g.E, 110]], ['R', 'Mesenchyme', (g) => [g.E - 90, 390]]],
+  4: [['L', 'Forebrain', () => [180, 250]], ['R', 'Optic vesicle (folding in)', (g) => g.out(70)], ['R', 'Lens placode / pit', (g) => [g.lcx, g.yc - 28]], ['R', 'Surface ectoderm', (g) => [g.E, 110]]],
+  5: [['L', 'Optic stalk', (g) => g.stalk], ['L', 'Vitreous cavity (future)', (g) => [g.apX + 40, g.yc + 30]], ['R', 'RPE (outer layer)', (g) => g.out(100)], ['R', 'Neural retina (inner layer)', (g) => g.inn(1.0)], ['R', 'Lens vesicle', (g) => [g.lcx + 12, g.yc - 20]], ['R', 'Surface ectoderm', (g) => [g.E, 110]]],
+  6: [['L', 'Optic nerve fibres', (g) => [g.apX - 40, g.yc]], ['L', 'Vitreous cavity', (g) => [g.apX + 40, g.yc + 30]], ['R', 'RPE (pigmenting)', (g) => g.out(100)], ['R', 'Neural retina', (g) => g.inn(1.0)], ['R', 'Lens (primary fibres)', (g) => [g.lcx + 8, g.yc - 18]], ['R', 'Surface ectoderm', (g) => [g.E, 110]]],
+  7: [['L', 'Optic nerve', (g) => [g.apX - 40, g.yc]], ['L', 'Vitreous body', (g) => [g.apX + 40, g.yc + 30]], ['L', 'Sclera', (g) => g.out(115, 25)], ['L', 'Choroid', (g) => g.out(125, 13)],
+      ['R', 'Cornea (epithelium + stroma)', (g) => [g.E - 8, g.yc - 70]], ['R', 'Anterior chamber', (g) => [g.E - 38, g.yc + 4]], ['R', 'Iris and ciliary body', (g) => [g.R1[0] + 6, g.R1[1] + 14]], ['R', 'Lens', (g) => [g.lcx + 8, g.yc + 16]], ['R', 'Neural retina', (g) => g.inn(1.0)], ['R', 'RPE', (g) => g.out(95)]]
+};
+LABELS[8] = LABELS[7].map((l) => l.slice());
+LABELS[8][4] = ['R', 'Cornea', LABELS[7][4][2]];
+
+let pills = [];
+function buildPills(stage) {
+  gL.textContent = ''; pills = [];
+  (LABELS[stage] || []).forEach(([side, text, fn]) => {
+    const g = mk('g', {}, gL);
+    const line = mk('line', { stroke: '#8b94a1', 'stroke-width': 1 }, g);
+    const dot = mk('circle', { r: 4.5, fill: '#fff', stroke: '#6b7280', 'stroke-width': 1.5 }, g);
+    const rect = mk('rect', { height: 24, rx: 12, fill: 'rgba(255,255,255,.95)', stroke: '#b9bfc8' }, g);
+    const t = mk('text', { 'font-size': 12.5, 'font-weight': 600, fill: C.ink, 'dominant-baseline': 'central' }, g); t.textContent = text;
+    const w = t.getComputedTextLength() + 22; rect.setAttribute('width', w);
+    pills.push({ side, fn, line, dot, rect, t, w });
+  });
+}
+function placePills() {
+  ['L', 'R'].forEach((side) => {
+    const list = pills.filter((p) => p.side === side).map((p) => { p.a = ab(p.fn(G)); return p; }).sort((a, b) => a.a[1] - b.a[1]);
+    let prev = 14;
+    list.forEach((p) => { p.y = Math.max(prev + 31, p.a[1]); prev = p.y; });
+    const over = (list.length ? list[list.length - 1].y : 0) - 482; if (over > 0) list.forEach((p) => { p.y -= over; });
+    list.forEach((p) => {
+      const x = side === 'L' ? 10 : 990 - p.w;
+      p.rect.setAttribute('x', x); p.rect.setAttribute('y', p.y - 12);
+      p.t.setAttribute('x', x + 11); p.t.setAttribute('y', p.y);
+      const ex = side === 'L' ? x + p.w : x;
+      p.line.setAttribute('x1', ex); p.line.setAttribute('y1', p.y); p.line.setAttribute('x2', p.a[0]); p.line.setAttribute('y2', p.a[1]);
+      p.dot.setAttribute('cx', p.a[0]); p.dot.setAttribute('cy', p.a[1]);
+    });
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Inset: optic fissure                                                */
+/* ------------------------------------------------------------------ */
+function drawInset(f) {
+  const cx = 110, cy = 72, g = 3 + f * 30;
+  const arc = (r) => { const a1 = (90 + g) * Math.PI / 180, a2 = (450 - g) * Math.PI / 180; const large = 360 - 2 * g > 180 ? 1 : 0;
+    return `M${cx + r * Math.cos(a1)},${cy + r * Math.sin(a1)} A${r} ${r} 0 ${large} 1 ${cx + r * Math.cos(a2)},${cy + r * Math.sin(a2)}`; };
+  const state = f > .7 ? 'open' : f > .05 ? 'closing' : 'closed';
+  $('#inset').innerHTML = `<svg viewBox="0 0 220 182"><text x="110" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2933">Optic cup seen from below</text>
+    <path d="${arc(48)}" fill="none" stroke="${mix(C.neural, C.rpe, 0)}" stroke-width="9" stroke-linecap="round"/>
+    <path d="${arc(36)}" fill="none" stroke="${C.neural}" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy + 42}" r="4.5" fill="#c8403f"/>
+    <text x="${cx}" y="${cy + 70}" font-size="10.5" fill="#6b7280" text-anchor="middle">red dot: hyaloid vessels</text>
+    <text x="110" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="${state === 'closed' ? '#2f7d4f' : '#c8403f'}">Optic fissure: ${state}</text>
+    <text x="110" y="175" text-anchor="middle" font-size="10.5" fill="#6b7280">${state === 'closed' ? 'closes by the end of week 6' : 'closes by the end of week 6'}</text></svg>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Panel                                                               */
+/* ------------------------------------------------------------------ */
+const panel = $('#panel');
+function renderPanel(i) {
+  const s = STAGES[i]; const fm = (t) => t.replace(/\[(\d+)\]/g, '<sup class="ref">[$1]</sup>');
+  panel.innerHTML = `<span class="num">Stage ${i + 1} / ${STAGES.length}</span><span class="time">${s.time}</span>
+    <h2>${s.title}</h2>
+    <h3>What happens</h3><ul>${s.happens.map((h) => `<li>${fm(h)}</li>`).join('')}</ul>
+    <h3>Tissue origin</h3>${s.tissues.map((t) => `<div class="tag"><i style="background:${t[0]}"></i><span>${fm(t[1])}</span></div>`).join('')}
+    ${s.notes ? `<h3>Note</h3><div class="clin">${fm(s.notes)}</div>` : ''}
+    <h3>Remember</h3><div class="recall">${s.recall}</div>
+    <div id="inset"></div>${s.link ? '<a class="link" href="eye_3d.html" target="_blank">Open the 3D eye anatomy →</a>' : ''}`;
+  const ins = $('#inset');
+  if (s.f !== null && s.f !== undefined) { ins.style.display = 'block'; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Controller + animation                                              */
+/* ------------------------------------------------------------------ */
+const rng = $('#rng'), stepsEl = $('#steps');
+STAGES.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'step'; b.innerHTML = `<b>${i + 1}. ${s.short}</b>${s.time.replace(/\s*\(.*\)/, '')}`; b.onclick = () => go(i); stepsEl.appendChild(b); });
+
+const ZERO = { e: 0, c: 0, l: 0, a: 0, rt: 0, nv: 0, m: 0 };
+let cur = Object.assign({}, ZERO), curF = 1, idx = 0, raf = 0, labTimer = 0;
+const insetHolder = { el: null };
+
+function show(sceneName) { gE.style.opacity = sceneName === 'early' ? 1 : 0; gP.style.opacity = sceneName === 'plate' ? 1 : 0; gS.style.opacity = sceneName === 'section' ? 1 : 0; }
+
+function go(i, instant) {
+  i = clamp(i, 0, STAGES.length - 1);
+  const prevScene = STAGES[idx].scene, s = STAGES[i];
+  idx = i; rng.value = i;
+  [...stepsEl.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('past', k < i); });
+  renderPanel(i);
+  show(s.scene);
+  gL.style.opacity = 0; clearTimeout(labTimer);
+  cancelAnimationFrame(raf);
+  const tgt = s.P || null;
+  const ins = $('#inset');
+  if (s.scene === 'section') {
+    if (prevScene !== 'section' || instant) { Object.assign(cur, s.P); }
+    const from = Object.assign({}, cur), fFrom = curF, fT = s.f == null ? curF : s.f;
+    if (s.f == null) ins.style.display = 'none'; else { ins.style.display = 'block'; }
+    const t0 = performance.now(), dur = instant || prevScene !== 'section' ? 0 : 900;
+    const step = (now) => {
+      const u = dur ? clamp((now - t0) / dur) : 1, k = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      for (const key in ZERO) cur[key] = from[key] + (tgt[key] - from[key]) * k;
+      curF = fFrom + (fT - fFrom) * k;
+      drawSection(cur); if (s.f != null) drawInset(curF); placePills();
+      if (u < 1) raf = requestAnimationFrame(step);
+    };
+    buildPills(i); step(performance.now());
+    const showLab = () => { gL.style.opacity = 1; };
+    if (instant) showLab(); else labTimer = setTimeout(showLab, prevScene !== 'section' ? 250 : 800);
+  } else { ins.style.display = 'none'; buildPills(i); gL.style.opacity = 1; }
+  $('#bPrev').disabled = i === 0; $('#bNext').disabled = i === STAGES.length - 1;
+}
+
+rng.addEventListener('input', () => go(+rng.value));
+$('#bPrev').onclick = () => go(idx - 1); $('#bNext').onclick = () => go(idx + 1);
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(idx + 1); if (e.key === 'ArrowLeft') go(idx - 1); });
+let playT = 0;
+function stopPlay() { clearInterval(playT); playT = 0; $('#bPlay').classList.remove('on'); $('#bPlay').textContent = '▶ Play'; }
+$('#bPlay').onclick = () => {
+  if (playT) return stopPlay();
+  if (idx >= STAGES.length - 1) go(0);
+  $('#bPlay').classList.add('on'); $('#bPlay').textContent = '❚❚ Pause';
+  playT = setInterval(() => { if (idx >= STAGES.length - 1) stopPlay(); else go(idx + 1); }, 4500);
+};
+['bPrev', 'bNext'].forEach((id) => $('#' + id).addEventListener('click', stopPlay));
+rng.addEventListener('input', stopPlay);
+$('#bFull').onclick = () => { const st = $('#stage'); (document.fullscreenElement ? document.exitFullscreen() : st.requestFullscreen && st.requestFullscreen()); };
+
+svg.appendChild(gL);
+go(0, true);
+window.devApp = { go, STAGES };
+})();
+</script>
+</body>
+</html>

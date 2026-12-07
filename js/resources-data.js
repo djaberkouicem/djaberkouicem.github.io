@@ -25,6 +25,12 @@ const RESOURCES = [
         description: 'Virus structure, capsid types, viral envelope, transmission, and the viral multiplication cycle.',
         file: 'resources/chap1-genetique-virale.pdf'
       }
+      ,
+      {
+        title: 'Chapter 3 - organisation des genomes vireux', 
+        description: 'les types de genomes, etapes de la multiplication virale, les mecanismes de replication',
+        file: 'resources/chap3-genetique-virale.pdf'
+      }
     ]
   },
   {
