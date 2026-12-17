@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planner — Djaber Kouicem</title>
+<meta name="description" content="A free study planner: daily tasks, thesis milestones, spaced-repetition lesson reviews and a Pomodoro timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* Styles for the embedded planner (only used on this page) */
+  .planner-frame {
+    /* wider than the text column so the planner shows its top tab bar */
+    width: min(1000px, calc(100vw - 48px));
+    margin: 20px 0 0 50%;
+    transform: translateX(-50%);
+    height: clamp(640px, 88vh, 900px);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #F5F7F4;
+    display: block;
+  }
+  .planner-open {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    margin: 8px 0 0;
+  }
+  .planner-open a {
+    color: var(--teal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-wrap">
+    <a href="index.html" class="brand">
+      <img src="img/dna-mark.svg" alt="" class="brand-icon">
+      <span class="brand-text">
+        <span class="brand-name">DJABER KOUICEM</span>
+        <span class="brand-sub">GENETICS RESEARCHER</span>
+      </span>
+    </a>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="research.html">Research</a>
+      <a href="resources.html">Resources</a>
+      <a href="projects.html">Projects</a>
+      <a href="planner.html">Planner</a>
+      <a href="planner.html" class="active">Planner</a>
+      <a href="blog.html">Blog</a>
+      <a href="mailto:kouicemdjaber0@gmail.com">Contact</a>
+    </nav>
+    <a href="cv.pdf" class="btn-download" download>⬇ Download CV</a>
+  </div>
+</header>
+
+<header class="page-hero">
+  <h1>Planner</h1>
+</header>
+
+<section class="block reveal">
+  <div class="prose">
+    <p>
+      A simple study planner made for a Master's student. It has five tabs:
+      <strong>Today</strong> (daily tasks), <strong>Thesis</strong> (milestones
+      and a countdown to the deadline), <strong>Study</strong> (lesson reviews
+      scheduled with spaced repetition), <strong>Pomodoro</strong> (focus
+      timer) and <strong>Notes</strong>. The interface is in Arabic.
+    </p>
+  </div>
+
+  <iframe class="planner-frame" src="planner-app.html" title="Study planner" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+  <p class="planner-open"><a href="planner-app.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+
+  <div class="prose">
+    <h2 style="font-family:var(--font-display);font-size:1.3rem;margin:32px 0 12px;">How your data is stored</h2>
+    <p>
+      Everything you type is saved <strong>only in your own browser, on this
+      device</strong>. Nothing is uploaded to a server and nobody else can see
+      it. This also means the planner starts empty for every visitor, it is
+      not synchronized between your phone and your computer, and clearing your
+      browser data will erase it.
+    </p>
+  </div>
+
+  <ul class="limitations-list">
+    <li>No account, no cloud backup and no export: data stays in the browser that created it.</li>
+    <li>The review schedule is a simple fixed one (by default 1, 3, 7, 14, 30 and 60 days after studying a lesson); it is not a personalized algorithm, and the intervals can be changed in the Study tab.</li>
+    <li>The Arabic interface is the only language available for now.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>© 2026 Djaber Kouicem</span>
+  <a href="mailto:kouicemdjaber0@gmail.com">kouicemdjaber0@gmail.com</a>
+</footer>
+
+<script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Study Planner — Djaber Kouicem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+/* layout: header + one working view at a time; bottom tab bar on phones, top tab row on wide screens */
+:root{
+  --bg:#F5F7F4;--surface:#FFFFFF;--ink:#17202A;--mute:#5C6872;--line:#DCE2DF;
+  --accent:#0E7A6B;--accent-ink:#FFFFFF;--accent-soft:#E2F1EE;
+  --warn:#9A6411;--warn-soft:#FAF0DA;--bad:#B93426;--bad-soft:#FBE8E5;--brk:#34689F;--brk-soft:#E4EDF7;
+  --font:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12181B;--surface:#1A2226;--ink:#E8EEEC;--mute:#9AA7AE;--line:#2C373C;
+  --accent:#3FC1AC;--accent-ink:#0B1F1C;--accent-soft:#16312E;
+  --warn:#E0A94A;--warn-soft:#33290F;--bad:#F0776A;--bad-soft:#3A1F1B;--brk:#7DA9DB;--brk-soft:#1B2B3C;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12181B;--surface:#1A2226;--ink:#E8EEEC;--mute:#9AA7AE;--line:#2C373C;
+  --accent:#3FC1AC;--accent-ink:#0B1F1C;--accent-soft:#16312E;
+  --warn:#E0A94A;--warn-soft:#33290F;--bad:#F0776A;--bad-soft:#3A1F1B;--brk:#7DA9DB;--brk-soft:#1B2B3C;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);direction:rtl;
+  padding-block:0 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 0 14px}
+.brand h1{margin:0;font-size:1.5rem;line-height:1.2;letter-spacing:.01em;font-weight:700;direction:ltr;text-align:right}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:.88rem}
+.sync{font-size:.8rem;color:var(--mute);display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--warn);display:block}
+.sync.on i{background:var(--accent)}
+nav{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;
+  padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px));z-index:5;direction:rtl}
+nav button{flex:1;min-width:0;border:0;background:none;color:var(--mute);font:500 .72rem var(--font);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;cursor:pointer;position:relative}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--accent);background:var(--accent-soft)}
+nav .badge{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:.65rem;min-width:17px;height:17px;line-height:17px;text-align:center;padding:0 4px}
+@media(min-width:820px){
+  body{padding-block:0 40px}
+  nav{position:static;border:0;background:none;padding:0 0 14px;justify-content:flex-start;gap:6px}
+  nav button{flex:0 0 auto;flex-direction:row;gap:8px;padding:9px 16px;font-size:.92rem;border:1px solid var(--line);background:var(--surface);border-radius:99px}
+  nav button.on{border-color:var(--accent)}
+  nav .badge{position:static;margin-inline-start:2px}
+}
+h2{font-size:1.1rem;margin:0 0 10px;font-weight:700}
+h3{font-size:.95rem;margin:0 0 8px;color:var(--mute);font-weight:500}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 140px;min-width:0}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=date],input[type=number],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0;width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:90px;line-height:1.6}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{padding:6px 10px;font-size:.85rem}
+.btn:disabled{opacity:.4;cursor:default}
+.ic{border:0;background:none;color:var(--mute);cursor:pointer;padding:6px;border-radius:8px;display:inline-flex}
+.ic:hover{color:var(--bad)}
+.ic.n:hover{color:var(--accent)}
+.ic svg{width:18px;height:18px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:start;cursor:pointer;display:block;width:100%}
+.chip b{display:block;font:500 1.5rem/1.2 var(--mono);direction:ltr;text-align:right}
+.chip span{font-size:.82rem;color:var(--mute)}
+.chip.alert b{color:var(--bad)}
+.date{color:var(--mute);margin:0 0 12px}
+ul.list{list-style:none;margin:0;padding:0}
+.task{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.chk{flex:0 0 auto;width:24px;height:24px;margin-top:2px;border-radius:7px;border:2px solid var(--mute);background:none;cursor:pointer;padding:0;display:grid;place-items:center;color:var(--accent-ink)}
+.task.done .chk{background:var(--accent);border-color:var(--accent)}
+.task.done .tx{text-decoration:line-through;color:var(--mute)}
+.tt{flex:1;min-width:0}
+.tx{overflow-wrap:anywhere}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:.78rem;color:var(--mute);align-items:center}
+.tag{font-style:normal;border-radius:6px;padding:0 7px;background:var(--bg);border:1px solid var(--line)}
+.tag.hi{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.tag.late{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.empty{color:var(--mute);padding:14px 0;text-align:center;font-size:.92rem}
+.bar{height:10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.big{font:500 2rem/1 var(--mono);direction:ltr}
+.st{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:2px solid var(--mute);background:none;cursor:pointer;padding:0;position:relative;overflow:hidden}
+.st[data-s="1"]{border-color:var(--warn)}
+.st[data-s="1"]::after{content:"";position:absolute;inset:0;background:var(--warn);clip-path:inset(0 0 0 50%)}
+.st[data-s="2"]{border-color:var(--accent);background:var(--accent)}
+.st[data-s="2"]::after{content:"";position:absolute;inset:7px 9px 11px 9px;border:solid var(--accent-ink);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+.titem{border-top:1px solid var(--line);padding:10px 0}
+.titem:first-child{border-top:0}
+.titem .ttl{border:0;background:transparent;padding:6px 4px;font-weight:500}
+.titem.d .ttl{color:var(--mute);text-decoration:line-through}
+.titem input[type=date]{width:auto;padding:5px 8px;font-size:.82rem}
+.titem textarea{min-height:60px;margin-top:8px;font-size:.92rem}
+.dots{display:flex;gap:6px;align-items:center;direction:ltr}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);display:block}
+.dots i.f{background:var(--accent);border-color:var(--accent)}
+.dots i.n{border-color:var(--warn);background:var(--warn-soft)}
+.lesson{border-top:1px solid var(--line);padding:12px 0}
+.lesson:first-child{border-top:0}
+.lesson h4{margin:0;font-size:1rem;font-weight:500;overflow-wrap:anywhere}
+.due{background:var(--warn-soft);border-radius:12px;padding:12px;margin-bottom:10px}
+.due h4{margin:0 0 2px;font-weight:700;overflow-wrap:anywhere}
+.mute{color:var(--mute);font-size:.84rem}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 16px;cursor:pointer;font-weight:500}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.seg button.on.brk{background:var(--brk);border-color:var(--brk)}
+.ringbox{display:grid;place-items:center;position:relative;margin:10px auto 14px;width:230px;max-width:100%}
+.ringbox svg{width:100%;height:auto;transform:scaleX(-1) rotate(-90deg)}
+.ringbox .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringbox .tm{font:500 3rem/1 var(--mono);direction:ltr}
+.ring-bg{stroke:var(--line)}
+.ring-fg{stroke:var(--accent);transition:stroke-dashoffset .25s linear}
+.brkmode .ring-fg{stroke:var(--brk)}
+.week{display:flex;gap:8px;align-items:flex-end;height:120px;direction:ltr}
+.week div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:.72rem;color:var(--mute);font-family:var(--mono)}
+.week i{display:block;width:100%;max-width:34px;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:3px;opacity:.85}
+.week div.t i{opacity:1}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.cfg label{font-size:.82rem;color:var(--mute);display:block}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:start;width:100%}
+.note.pin{border-color:var(--accent)}
+.note h4{margin:0;font-size:1rem;overflow-wrap:anywhere}
+.note p{margin:0;color:var(--mute);font-size:.9rem;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.edit{grid-column:1/-1;background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.edit textarea{min-height:200px}
+.toast{position:fixed;inset-inline:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;z-index:9}
+.toast span{background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 16px;font-size:.9rem;opacity:0;transition:opacity .2s}
+.toast.show span{opacity:1}
+.fr{direction:ltr;unicode-bidi:plaintext}
+@media(min-width:820px){.toast{bottom:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><h1>Djaber Kouicem</h1><p>ماستر 2 علم الوراثة · جامعة قسنطينة 1</p></div>
+    <div class="sync" id="sync" title=""><i></i><span>جارٍ التحميل…</span></div>
+  </header>
+  <nav id="nav" aria-label="الأقسام"></nav>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" aria-live="polite"><span></span></div>
+
+<script>
+document.documentElement.dir='rtl';document.documentElement.lang='ar';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const dt=s=>new Date(s+'T00:00:00');
+const addDays=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmtD=(s,o)=>dt(s).toLocaleDateString('ar-DZ-u-nu-latn',o||{day:'numeric',month:'short'});
+const ICON={
+ check:'<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+ pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+ play:'<polygon points="6 4 20 12 6 20 6 4"/>',
+ up:'<polyline points="18 15 12 9 6 15"/>',down:'<polyline points="6 9 12 15 18 9"/>'
+};
+const svg=(n,w)=>`<svg viewBox="0 0 24 24" width="${w||22}" height="${w||22}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ---------- state ---------- */
+const TPL=['اختيار الموضوع والاتفاق مع المشرف','Recherche bibliographique','Introduction','Matériel et méthodes','Résultats','Discussion','Conclusion et perspectives','Références bibliographiques','Relecture et mise en forme','Dépôt de la mémoire','Présentation de soutenance (diapositives)','Répétition de la soutenance'];
+const DEF=()=>({
+ tasks:[],
+ thesis:{deadline:'',items:TPL.map(t=>({id:uid(),t,st:0,due:'',note:''}))},
+ study:{iv:[1,3,7,14,30,60],items:[]},
+ notes:[],
+ pomo:{cfg:{f:25,s:5,l:15,n:4},log:{}}
+});
+const SECS=['tasks','thesis','study','notes','pomo'];
+let S=DEF();
+const LS='djaber_planner_v1';
+try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r)SECS.forEach(k=>{if(r[k]!=null)S[k]=r[k]})}catch(e){}
+function norm(){const d=DEF();
+ if(!Array.isArray(S.tasks))S.tasks=d.tasks;
+ S.thesis=Object.assign({},d.thesis,S.thesis);if(!Array.isArray(S.thesis.items))S.thesis.items=d.thesis.items;
+ S.study=Object.assign({},d.study,S.study);if(!Array.isArray(S.study.iv)||!S.study.iv.length)S.study.iv=d.study.iv;if(!Array.isArray(S.study.items))S.study.items=[];
+ if(!Array.isArray(S.notes))S.notes=[];
+ S.pomo=Object.assign({},d.pomo,S.pomo);S.pomo.cfg=Object.assign({},d.pomo.cfg,S.pomo.cfg);if(!S.pomo.log)S.pomo.log={};}
+norm();
+
+/* ---------- storage: db (private per user) when available, always mirrored to this browser ---------- */
+let DB=null,BASE='',synced={},timers={};
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function commit(sec){saveLocal();if(!DB||!synced[sec])return;clearTimeout(timers[sec]);
+ timers[sec]=setTimeout(()=>{DB.doc(BASE+sec).set({d:S[sec]}).catch(()=>setSync(false,'تعذر الحفظ على حسابك، النسخة محفوظة على هذا الجهاز'))},700)}
+function setSync(on,msg){const e=$('#sync');e.classList.toggle('on',on);e.querySelector('span').textContent=msg;e.title=msg}
+async function initDb(){
+ try{
+  if(!window.claude||!claude.use)throw 0;
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!db||!user)throw 0;
+  const id=await user.id();if(!id)throw 0;
+  DB=db;BASE='data/users/'+id+'/lists/state/';
+  for(const sec of SECS){
+   let snap=null;
+   for(let i=0;i<3;i++){snap=await DB.doc(BASE+sec).get();if(!snap.metadata.fromCache)break;await new Promise(r=>setTimeout(r,1500))}
+   if(snap.metadata.fromCache)continue;
+   if(snap.exists&&snap.data().d!=null)S[sec]=snap.data().d;
+   else await DB.doc(BASE+sec).set({d:S[sec]});
+   synced[sec]=true;
+  }
+  norm();saveLocal();
+  if(SECS.every(k=>synced[k]))setSync(true,'محفوظ على حسابك وعلى هذا الجهاز');
+  else setSync(false,'محفوظ على هذا الجهاز فقط');
+  render();
+ }catch(e){DB=null;setSync(false,'محفوظ على هذا الجهاز فقط')}
+}
+setTimeout(()=>{if($('#sync span').textContent==='جارٍ التحميل…')setSync(false,'محفوظ على هذا الجهاز فقط')},10000);
+
+/* ---------- helpers ---------- */
+let tab=(location.hash||'#today').slice(1);
+const TABS=[['today','اليوم','check'],['thesis','المذكرة','file'],['study','الدراسة','book'],['pomodoro','بومودورو','clock'],['notes','ملاحظات','pen']];
+if(!TABS.some(t=>t[0]===tab))tab='today';
+const CATS={study:'دراسة',thesis:'مذكرة',life:'شخصي'};
+const dueLessons=()=>S.study.items.filter(l=>l.next&&l.next<=today()).sort((a,b)=>a.next<b.next?-1:a.next>b.next?1:0);
+const thesisPct=()=>{const it=S.thesis.items;return it.length?Math.round(it.reduce((a,i)=>a+(i.st===2?1:i.st===1?.5:0),0)/it.length*100):0};
+const pomoToday=()=>S.pomo.log[today()]||{n:0,min:0};
+let toastT;function toast(m){const t=$('#toast');t.querySelector('span').textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+function ask(btn,label,fn){ if(btn.dataset.arm){fn();return}
+ btn.dataset.arm=1;const old=btn.innerHTML;btn.innerHTML=label;btn.style.color='var(--bad)';
+ setTimeout(()=>{if(btn.isConnected){delete btn.dataset.arm;btn.innerHTML=old;btn.style.color=''}},2500)}
+
+/* ---------- views ---------- */
+function taskRow(x){const t=today();const late=!x.done&&x.due&&x.due<t;
+ return `<li class="task ${x.done?'done':''}" data-id="${x.id}">
+  <button class="chk" data-act="tk-toggle" aria-label="${x.done?'إلغاء الإنجاز':'تم الإنجاز'}">${x.done?svg('check',14):''}</button>
+  <div class="tt"><div class="tx fr">${esc(x.t)}</div><div class="meta">
+   <i class="tag">${CATS[x.cat]||'شخصي'}</i>${x.hi?'<i class="tag hi">مهم</i>':''}
+   ${late?`<i class="tag late">متأخرة ${diff(t,x.due)} يوم</i>`:(x.due&&x.due!==t?`<i class="tag">${fmtD(x.due)}</i>`:'')}
+   ${x.pomos?`<span>${x.pomos} جلسة تركيز</span>`:''}</div></div>
+  ${x.done?'':`<button class="ic n" data-act="tk-focus" aria-label="ابدأ جلسة تركيز">${svg('play',16)}</button>`}
+  <button class="ic" data-act="tk-del" aria-label="حذف">${svg('trash')}</button></li>`}
+function vToday(){
+ const t=today(),open=S.tasks.filter(x=>!x.done);
+ const over=open.filter(x=>x.due&&x.due<t).sort((a,b)=>a.due<b.due?-1:1);
+ const td=open.filter(x=>!x.due||x.due===t).sort((a,b)=>(b.hi?1:0)-(a.hi?1:0));
+ const up=open.filter(x=>x.due>t).sort((a,b)=>a.due<b.due?-1:1);
+ const done=S.tasks.filter(x=>x.done&&x.doneAt===t);
+ const dl=dueLessons().length,p=pomoToday();
+ const sec=(title,arr)=>arr.length?`<div class="card"><h2>${title} <span class="mute">(${arr.length})</span></h2><ul class="list">${arr.map(taskRow).join('')}</ul></div>`:'';
+ return `<p class="date">${esc(new Date().toLocaleDateString('ar-DZ-u-nu-latn',{weekday:'long',day:'numeric',month:'long'}))}</p>
+ <div class="chips">
+  <button class="chip" data-go="today"><b>${over.length+td.length}</b><span>مهام متبقية اليوم</span></button>
+  <button class="chip ${dl?'alert':''}" data-go="study"><b>${dl}</b><span>دروس للمراجعة</span></button>
+  <button class="chip" data-go="pomodoro"><b>${p.n}</b><span>جلسات تركيز اليوم</span></button>
+  <button class="chip" data-go="thesis"><b>${thesisPct()}%</b><span>تقدم المذكرة</span></button>
+ </div>
+ <form class="card" data-form="task"><h2>مهمة جديدة</h2>
+  <div class="row"><input class="grow fr" type="text" id="tk-t" placeholder="ماذا يجب أن تنجز؟" autocomplete="off" required style="flex:3 1 220px"></div>
+  <div class="row" style="margin-top:8px">
+   <select id="tk-c" class="grow" aria-label="النوع"><option value="study">دراسة</option><option value="thesis">مذكرة</option><option value="life">شخصي</option></select>
+   <input type="date" id="tk-d" class="grow" value="${t}" aria-label="التاريخ">
+   <label class="row" style="gap:6px"><input type="checkbox" id="tk-h"> مهم</label>
+   <button class="btn pri" type="submit">إضافة</button></div></form>
+ ${sec('متأخرة',over)}${sec('اليوم',td)}
+ ${!over.length&&!td.length?`<div class="card"><div class="empty">${done.length?'أنجزت كل مهام اليوم.':'لا توجد مهام لليوم. أضف أول مهمة من النموذج أعلاه.'}</div></div>`:''}
+ ${sec('القادمة',up)}${sec('أُنجزت اليوم',done)}`}
+
+function vThesis(){
+ const T=S.thesis,t=today(),items=T.items,left=items.filter(i=>i.st!==2).length,pct=thesisPct();
+ let dl='';
+ if(T.deadline){const d=diff(T.deadline,t),w=Math.max(d/7,0);
+  dl=d<0?`<p class="mute" style="color:var(--bad)">تجاوزت الموعد بـ ${-d} يوم</p>`:
+   `<div class="row" style="align-items:baseline"><span class="big">${d}</span><span>يوم متبقٍ${d>=7?` (${Math.floor(d/7)} أسبوع)`:''}</span></div>
+    ${left&&d>0?`<p class="mute" style="margin:6px 0 0">يبقى ${left} بند: بمعدل ${(left/Math.max(w,1)).toFixed(1)} بند في الأسبوع.</p>`:''}`}
+ return `<div class="card"><h2>موعد تسليم المذكرة</h2>
+  <div class="row"><input type="date" id="th-dl" value="${T.deadline}" style="max-width:200px" aria-label="موعد التسليم"></div>${dl?`<div style="margin-top:10px">${dl}</div>`:'<p class="mute" style="margin:8px 0 0">حدد تاريخ التسليم أو المناقشة لتظهر العدّ التنازلي ووتيرة العمل.</p>'}</div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">التقدم</h2><span class="big" style="font-size:1.3rem">${pct}%</span></div>
+  <div class="bar" style="margin-top:10px"><i style="width:${pct}%"></i></div>
+  <p class="mute" style="margin:8px 0 0">اضغط على الدائرة لتغيير الحالة: لم يبدأ، قيد العمل، منجز.</p></div>
+ <div class="card"><h2>مراحل المذكرة</h2>
+  ${items.length?items.map((i,k)=>`<div class="titem ${i.st===2?'d':''}" data-id="${i.id}">
+   <div class="row" style="flex-wrap:nowrap">
+    <button class="st" data-s="${i.st}" data-act="th-st" aria-label="تغيير الحالة"></button>
+    <input class="ttl grow fr" type="text" value="${esc(i.t)}" data-f="t" aria-label="عنوان المرحلة">
+    <button class="ic n" data-act="th-up" aria-label="للأعلى" ${k?'':'disabled'}>${svg('up',16)}</button>
+    <button class="ic n" data-act="th-dn" aria-label="للأسفل" ${k<items.length-1?'':'disabled'}>${svg('down',16)}</button>
+    <button class="ic" data-act="th-del" aria-label="حذف">${svg('trash',16)}</button></div>
+   <div class="row" style="margin-top:4px;padding-inline-start:38px"><span class="mute">الموعد</span><input type="date" value="${i.due||''}" data-f="due">
+    ${i.due&&i.st!==2?`<span class="tag ${i.due<t?'late':''}">${i.due<t?'متأخرة':'خلال '+diff(i.due,t)+' يوم'}</span>`:''}</div>
+   <textarea class="fr" data-f="note" placeholder="ملاحظات حول هذه المرحلة">${esc(i.note||'')}</textarea></div>`).join(''):'<div class="empty">لا توجد مراحل. أضف أولها.</div>'}
+  <form class="row" data-form="th-add" style="margin-top:12px"><input class="grow fr" type="text" id="th-new" placeholder="مرحلة جديدة" autocomplete="off" required><button class="btn pri" type="submit">إضافة</button></form></div>`}
+
+function planDots(l){const n=S.study.iv.length;return `<div class="dots" aria-label="المراجعات">${S.study.iv.map((_,i)=>`<i class="${i<l.step?'f':i===l.step&&l.next?'n':''}"></i>`).join('')}</div>`}
+function vStudy(){
+ const t=today(),iv=S.study.iv,due=dueLessons();
+ const rest=S.study.items.filter(l=>!due.includes(l));
+ const groups={};rest.forEach(l=>{(groups[l.sub||'بدون مادة']=groups[l.sub||'بدون مادة']||[]).push(l)});
+ const subs=[...new Set(S.study.items.map(l=>l.sub).filter(Boolean))];
+ const lateTag=l=>{const d=diff(t,l.next);return d>0?`متأخر ${d} يوم`:'اليوم'};
+ return `<div class="card"><h2>مراجعات اليوم</h2>
+  ${due.length?due.map(l=>`<div class="due" data-id="${l.id}"><h4 class="fr">${esc(l.t)}</h4>
+   <div class="mute">${esc(l.sub||'بدون مادة')} · المراجعة ${l.step+1} من ${iv.length} · ${lateTag(l)}</div>
+   <div class="row" style="margin-top:8px">${planDots(l)}</div>
+   <div class="row" style="margin-top:10px">
+    <button class="btn pri sm" data-act="ls-ok">راجعته بسهولة</button>
+    <button class="btn sm" data-act="ls-hard">كان صعبًا</button>
+    <button class="btn sm" data-act="ls-forgot">نسيته</button></div></div>`).join(''):`<div class="empty">لا توجد دروس للمراجعة اليوم.</div>`}</div>
+ <form class="card" data-form="lesson"><h2>درس جديد</h2>
+  <input class="fr" type="text" id="ls-t" placeholder="عنوان الدرس، مثال: FISH, étape 3" autocomplete="off" required>
+  <div class="row" style="margin-top:8px">
+   <input class="grow fr" type="text" id="ls-s" list="subs" placeholder="المادة" autocomplete="off"><datalist id="subs">${subs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+   <input class="grow" type="date" id="ls-d" value="${t}" aria-label="تاريخ دراسة الدرس">
+   <button class="btn pri" type="submit">إضافة</button></div>
+  <p class="mute" style="margin:8px 0 0">يُراجع الدرس <b>${iv.length} مرات</b>: بعد ${iv.join('، ')} يومًا من تاريخ دراسته.</p></form>
+ <div class="card"><h2>كل الدروس <span class="mute">(${S.study.items.length})</span></h2>
+  ${S.study.items.length?Object.keys(groups).sort().map(g=>`<h3 class="fr" style="margin-top:12px">${esc(g)}</h3>${groups[g].sort((a,b)=>(a.next||'9')<(b.next||'9')?-1:1).map(l=>`
+   <div class="lesson" data-id="${l.id}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h4 class="fr">${esc(l.t)}</h4>
+    <button class="ic" data-act="ls-del" aria-label="حذف الدرس">${svg('trash',16)}</button></div>
+    <div class="row" style="margin-top:6px">${planDots(l)}<span class="mute">${l.next?`المراجعة ${l.step+1}: ${fmtD(l.next)} (بعد ${diff(l.next,t)} يوم)`:'اكتملت كل المراجعات'}</span></div></div>`).join('')}`).join('')
+  :'<div class="empty">لم تضف أي درس بعد. أضف درسًا ليحسب لك مواعيد مراجعته.</div>'}</div>
+ <div class="card"><h2>فواصل التكرار (بالأيام)</h2>
+  <div class="row"><input type="text" id="ls-iv" value="${iv.join(', ')}" style="max-width:260px;direction:ltr" aria-label="الفواصل"><button class="btn" data-act="iv-save">حفظ</button></div>
+  <p class="mute" style="margin:8px 0 0">تُطبَّق على المراجعات القادمة. «راجعته بسهولة» ينقل الدرس للفاصل التالي، «كان صعبًا» يعيد نفس الفاصل، «نسيته» يعيد الدرس إلى البداية.</p></div>`}
+
+/* pomodoro */
+let TM={mode:'f',run:false,end:0,left:null,cyc:0,task:''};
+try{Object.assign(TM,JSON.parse(localStorage.getItem('djaber_timer')||'{}'))}catch(e){}
+const saveTM=()=>{try{localStorage.setItem('djaber_timer',JSON.stringify(TM))}catch(e){}};
+const dur=m=>{const c=S.pomo.cfg;return(m==='f'?c.f:m==='s'?c.s:c.l)*60};
+const remain=()=>TM.run?Math.max(0,Math.round((TM.end-Date.now())/1000)):(TM.left==null?dur(TM.mode):TM.left);
+const mmss=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+const MODES={f:'تركيز',s:'استراحة قصيرة',l:'استراحة طويلة'};
+const R=88,CIRC=2*Math.PI*R;
+function vPomo(){
+ const p=pomoToday(),open=S.tasks.filter(x=>!x.done),r=remain(),tot=dur(TM.mode);
+ const days=[];for(let i=6;i>=0;i--){const d=addDays(today(),-i);days.push([d,(S.pomo.log[d]||{min:0}).min])}
+ const mx=Math.max(30,...days.map(d=>d[1])),wk=days.reduce((a,d)=>a+d[1],0);
+ return `<div class="card ${TM.mode==='f'?'':'brkmode'}" id="pm-card">
+  <div class="seg" role="tablist">${Object.keys(MODES).map(m=>`<button data-act="pm-mode" data-m="${m}" class="${TM.mode===m?'on':''} ${m!=='f'?'brk':''}">${MODES[m]}</button>`).join('')}</div>
+  <div class="ringbox"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="ring-bg" cx="100" cy="100" r="${R}" fill="none" stroke-width="10"/><circle class="ring-fg" id="pm-ring" cx="100" cy="100" r="${R}" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC*(1-r/tot)}"/></svg>
+   <div class="c"><div class="tm" id="pm-tm">${mmss(r)}</div><div class="mute">${MODES[TM.mode]}</div></div></div>
+  <div class="row" style="justify-content:center">
+   <button class="btn pri" id="pm-go" data-act="pm-go" style="min-width:110px">${TM.run?'إيقاف مؤقت':(TM.left!=null&&TM.left<tot?'متابعة':'ابدأ')}</button>
+   <button class="btn" data-act="pm-reset">إعادة</button><button class="btn" data-act="pm-skip">تخطي</button></div>
+  <div style="margin-top:14px"><label class="mute" for="pm-task">أعمل الآن على</label>
+   <select id="pm-task"><option value="">بدون مهمة</option>${open.map(x=>`<option value="${x.id}" ${TM.task===x.id?'selected':''}>${esc(x.t)}</option>`).join('')}</select></div>
+  <p class="mute" style="margin:10px 0 0">الجلسة ${(TM.cyc%S.pomo.cfg.n)+1} من ${S.pomo.cfg.n} قبل الاستراحة الطويلة.</p></div>
+ <div class="card"><h2>اليوم: ${p.n} جلسة · ${p.min} دقيقة</h2>
+  <div class="week">${days.map(([d,m])=>`<div class="${d===today()?'t':''}"><span>${m||''}</span><i style="height:${Math.max(3,m/mx*80)}px"></i><span style="font-family:var(--font)">${dt(d).toLocaleDateString('ar-DZ-u-nu-latn',{weekday:'narrow'})}</span></div>`).join('')}</div>
+  <p class="mute" style="margin:10px 0 0">آخر 7 أيام: ${wk} دقيقة تركيز (${(wk/60).toFixed(1)} ساعة).</p></div>
+ <div class="card"><h2>الإعدادات</h2><div class="cfg">
+  <div><label for="cf-f">التركيز (د)</label><input type="number" id="cf-f" data-cfg="f" min="1" max="120" value="${S.pomo.cfg.f}"></div>
+  <div><label for="cf-s">استراحة قصيرة</label><input type="number" id="cf-s" data-cfg="s" min="1" max="60" value="${S.pomo.cfg.s}"></div>
+  <div><label for="cf-l">استراحة طويلة</label><input type="number" id="cf-l" data-cfg="l" min="1" max="90" value="${S.pomo.cfg.l}"></div>
+  <div><label for="cf-n">جلسات قبل الطويلة</label><input type="number" id="cf-n" data-cfg="n" min="2" max="10" value="${S.pomo.cfg.n}"></div></div></div>`}
+
+let editing=null,q='';
+function vNotes(){
+ const list=S.notes.filter(n=>!q||(n.t+' '+n.b).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.u-a.u);
+ return `<div class="row" style="margin-bottom:12px"><input class="grow fr" type="text" id="nt-q" placeholder="بحث في الملاحظات" value="${esc(q)}"><button class="btn pri" data-act="nt-new">ملاحظة جديدة</button></div>
+ <div class="notes">${list.length?list.map(n=>n.id===editing?`<div class="edit" data-id="${n.id}">
+   <input class="fr" type="text" data-f="t" value="${esc(n.t)}" placeholder="العنوان" aria-label="العنوان">
+   <textarea class="fr" data-f="b" placeholder="اكتب ملاحظتك…" aria-label="النص">${esc(n.b)}</textarea>
+   <div class="row" style="justify-content:space-between"><div class="row"><button class="btn sm" data-act="nt-pin">${n.pin?'إلغاء التثبيت':'تثبيت'}</button><button class="ic" data-act="nt-del" aria-label="حذف">${svg('trash')}</button></div><button class="btn pri sm" data-act="nt-done">تم</button></div></div>`
+  :`<button class="note ${n.pin?'pin':''}" data-act="nt-open" data-id="${n.id}"><h4 class="fr">${esc(n.t||'بدون عنوان')}</h4><p class="fr">${esc(n.b)}</p><span class="mute">${n.pin?'مثبتة · ':''}${fmtD(ymd(new Date(n.u)))}</span></button>`).join('')
+  :`<div class="empty" style="grid-column:1/-1">${q?'لا نتائج.':'لا توجد ملاحظات. اضغط «ملاحظة جديدة» لتكتب أول واحدة.'}</div>`}</div>`}
+
+/* ---------- render ---------- */
+function renderNav(){const dl=dueLessons().length;
+ $('#nav').innerHTML=TABS.map(([k,l,i])=>`<button data-go="${k}" class="${tab===k?'on':''}" ${tab===k?'aria-current="page"':''}>${svg(i)}<span>${l}</span>${k==='study'&&dl?`<b class="badge">${dl}</b>`:''}</button>`).join('')}
+function render(){renderNav();
+ const v={today:vToday,thesis:vThesis,study:vStudy,pomodoro:vPomo,notes:vNotes}[tab]||vToday;
+ $('#view').innerHTML=v()}
+function go(k){tab=k;try{history.replaceState(null,'','#'+k)}catch(e){}render();window.scrollTo(0,0)}
+
+/* ---------- timer ---------- */
+let ctx=null,wake=null;
+function beep(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(o=>{const a=ctx.createOscillator(),g=ctx.createGain();a.frequency.value=880;a.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.2,ctx.currentTime+o);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+o+.2);a.start(ctx.currentTime+o);a.stop(ctx.currentTime+o+.22)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+async function lock(){try{if(navigator.wakeLock&&!wake)wake=await navigator.wakeLock.request('screen');wake&&wake.addEventListener('release',()=>{wake=null})}catch(e){}}
+function unlock(){try{wake&&wake.release()}catch(e){}wake=null}
+function finish(){
+ TM.run=false;TM.left=null;unlock();
+ if(TM.mode==='f'){const d=today(),l=S.pomo.log[d]=S.pomo.log[d]||{n:0,min:0};l.n++;l.min+=S.pomo.cfg.f;
+  if(TM.task){const k=S.tasks.find(x=>x.id===TM.task);if(k){k.pomos=(k.pomos||0)+1;commit('tasks')}}
+  TM.cyc++;commit('pomo');TM.mode=TM.cyc%S.pomo.cfg.n===0?'l':'s';toast('انتهت جلسة التركيز. خذ استراحة.')}
+ else{TM.mode='f';toast('انتهت الاستراحة. حان وقت التركيز.')}
+ saveTM();beep();if(tab==='pomodoro'||tab==='today')render()}
+setInterval(()=>{if(!TM.run)return;const r=remain();
+ if(r<=0){finish();return}
+ const a=$('#pm-tm');if(a){a.textContent=mmss(r);$('#pm-ring').setAttribute('stroke-dashoffset',CIRC*(1-r/dur(TM.mode)))}},250);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TM.run)lock()});
+
+/* ---------- events ---------- */
+const byId=(arr,id)=>arr.find(x=>x.id===id);
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const act=b.dataset.act,row=b.closest('[data-id]'),id=(row||b).dataset.id;
+ switch(act){
+  case'tk-toggle':{const x=byId(S.tasks,id);x.done=!x.done;x.doneAt=x.done?today():null;commit('tasks');render();break}
+  case'tk-del':{S.tasks=S.tasks.filter(x=>x.id!==id);commit('tasks');render();break}
+  case'tk-focus':TM.task=id;saveTM();go('pomodoro');break;
+  case'th-st':{const x=byId(S.thesis.items,id);x.st=(x.st+1)%3;commit('thesis');render();break}
+  case'th-up':case'th-dn':{const a=S.thesis.items,i=a.findIndex(x=>x.id===id),j=act==='th-up'?i-1:i+1;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];commit('thesis');render()}break}
+  case'th-del':ask(b,'تأكيد؟',()=>{S.thesis.items=S.thesis.items.filter(x=>x.id!==id);commit('thesis');render()});break;
+  case'ls-ok':case'ls-hard':case'ls-forgot':{const l=byId(S.study.items,id),iv=S.study.iv;
+   l.hist=(l.hist||[]).concat(today());
+   if(act==='ls-ok'){l.step++;l.next=l.step>=iv.length?null:addDays(today(),iv[l.step])}
+   else if(act==='ls-hard'){l.next=addDays(today(),iv[Math.max(0,l.step-1)]||1)}
+   else{l.step=0;l.next=addDays(today(),1)}
+   commit('study');render();toast(l.next?'المراجعة القادمة: '+fmtD(l.next):'أتممت كل مراجعات هذا الدرس');break}
+  case'ls-del':ask(b,'تأكيد؟',()=>{S.study.items=S.study.items.filter(x=>x.id!==id);commit('study');render()});break;
+  case'iv-save':{const v=$('#ls-iv').value.split(/[,،\s]+/).map(Number).filter(n=>n>0&&n<=365);
+   if(!v.length){toast('اكتب أرقامًا مثل 1, 3, 7, 14');break}S.study.iv=v;commit('study');render();toast('تم حفظ الفواصل');break}
+  case'pm-mode':if(!TM.run){TM.mode=b.dataset.m;TM.left=null;saveTM();render()}break;
+  case'pm-go':{if(TM.run){TM.left=remain();TM.run=false;unlock()}else{TM.end=Date.now()+remain()*1000;TM.run=true;lock();try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}saveTM();render();break}
+  case'pm-reset':TM.run=false;TM.left=null;unlock();saveTM();render();break;
+  case'pm-skip':TM.run=false;TM.left=null;unlock();if(TM.mode==='f'){TM.mode=(TM.cyc+1)%S.pomo.cfg.n===0?'l':'s'}else TM.mode='f';saveTM();render();break;
+  case'nt-new':{const n={id:uid(),t:'',b:'',pin:false,u:Date.now()};S.notes.push(n);editing=n.id;commit('notes');render();const i=$('.edit [data-f=t]');i&&i.focus();break}
+  case'nt-open':editing=id;render();break;
+  case'nt-done':{const n=byId(S.notes,id);if(!n.t&&!n.b)S.notes=S.notes.filter(x=>x.id!==id);editing=null;commit('notes');render();break}
+  case'nt-pin':{const n=byId(S.notes,id);n.pin=!n.pin;commit('notes');render();break}
+  case'nt-del':ask(b,'تأكيد الحذف؟',()=>{S.notes=S.notes.filter(x=>x.id!==id);editing=null;commit('notes');render()});break;
+ }});
+document.addEventListener('submit',e=>{const f=e.target.dataset.form;if(!f)return;e.preventDefault();
+ if(f==='task'){const t=$('#tk-t').value.trim();if(!t)return;
+  S.tasks.push({id:uid(),t,cat:$('#tk-c').value,hi:$('#tk-h').checked,due:$('#tk-d').value||today(),done:false,pomos:0});commit('tasks');render();$('#tk-t').focus()}
+ if(f==='th-add'){const t=$('#th-new').value.trim();if(!t)return;S.thesis.items.push({id:uid(),t,st:0,due:'',note:''});commit('thesis');render();$('#th-new').focus()}
+ if(f==='lesson'){const t=$('#ls-t').value.trim();if(!t)return;const d=$('#ls-d').value||today();
+  S.study.items.push({id:uid(),t,sub:$('#ls-s').value.trim(),d,step:0,next:addDays(d,S.study.iv[0]),hist:[]});commit('study');render();toast('أُضيف الدرس. أول مراجعة: '+fmtD(addDays(d,S.study.iv[0])));$('#ls-t').focus()}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='nt-q'){q=t.value;const pos=t.selectionStart;render();const i=$('#nt-q');i.focus();i.setSelectionRange(pos,pos);return}
+ const n=t.closest('.edit');if(n&&t.dataset.f){const o=byId(S.notes,n.dataset.id);o[t.dataset.f]=t.value;o.u=Date.now();commit('notes')}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='th-dl'){S.thesis.deadline=t.value;commit('thesis');render();return}
+ const ti=t.closest('.titem');if(ti&&t.dataset.f){const o=byId(S.thesis.items,ti.dataset.id);o[t.dataset.f]=t.value;commit('thesis');if(t.dataset.f==='due')render();return}
+ if(t.id==='pm-task'){TM.task=t.value;saveTM();return}
+ if(t.dataset.cfg){const k=t.dataset.cfg,v=Math.min(+t.max,Math.max(1,Math.round(+t.value)||S.pomo.cfg[k]));S.pomo.cfg[k]=v;t.value=v;commit('pomo');if(!TM.run){TM.left=null;saveTM();render()}}});
+document.addEventListener('input',e=>{const ti=e.target.closest('.titem');if(ti&&e.target.tagName==='TEXTAREA'){byId(S.thesis.items,ti.dataset.id).note=e.target.value;commit('thesis')}});
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(TABS.some(t=>t[0]===k)&&k!==tab){tab=k;render()}});
+
+render();
+if(TM.run)lock();
+initDb();
+</script>
+
+</body>
+</html>

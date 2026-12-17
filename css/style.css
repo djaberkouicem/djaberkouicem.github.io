@@ -1128,3 +1128,18 @@ footer a {
 @media (max-width: 900px) {
   .hero-blue { min-height: 460px; }
 }
+
+/* ============================================
+   19. NAV — room for the 8th link (Planner)
+   Slightly tighter spacing on medium screens so
+   the Download CV button stays on the same row.
+   ============================================ */
+@media (max-width: 1180px) {
+  .header-wrap { gap: 16px; }
+  .main-nav { gap: 18px; }
+}
+
+@media (max-width: 1060px) {
+  .main-nav { gap: 14px; }
+  .main-nav a { font-size: 0.9rem; }
+}
